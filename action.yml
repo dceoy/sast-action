@@ -199,7 +199,7 @@ runs:
       uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
       continue-on-error: true
       with:
-        sarif_file: ${{ steps.prepare.outputs.directory }}/report.sarif
+        sarif_file: ${{ steps.report.outputs.sarif-file }}
         category: ${{ steps.prepare.outputs.category }}
     # Apart from the scanner, so that a failed installation stops neither the scan nor the severity check.
     - name: Set up reviewdog with mise
@@ -226,7 +226,7 @@ runs:
         TOOL: ${{ steps.prepare.outputs.report-tool }}
         # reviewdog deletes the outdated comments that carry the same name, so the name tells scans apart.
         NAME: ${{ inputs.scanner }} / ${{ steps.prepare.outputs.category }}
-        REPORT: ${{ steps.prepare.outputs.directory }}/report.sarif
+        REPORT: ${{ steps.report.outputs.sarif-file }}
       # reviewdog skips a finding that any scan already commented on, whatever its name. It compares whole SARIF results,
       # so the name in each result makes every scan keep its own comment.
       run: |

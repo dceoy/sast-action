@@ -9,8 +9,10 @@ fail() {
   exit 1
 }
 
+# Drop the unset inputs once, so that the code below only has to handle the ones that are set.
+set_inputs="$(jq 'with_entries(select((.value // "") != "")) | if ."exclude-cooldown-rules" == "false" then del(."exclude-cooldown-rules") else . end' <<< "${INPUTS}")"
 input() {
-  jq -r --arg name "$1" '.[$name] // ""' <<< "${INPUTS}"
+  jq -r --arg name "$1" '.[$name] // ""' <<< "${set_inputs}"
 }
 
 scanner="$(input scanner)"
@@ -19,15 +21,14 @@ supported="$(jq -cen --arg scanner "${scanner}" '
   | {semgrep: $semgrep, opengrep: $semgrep, bearer: ["languages"], sonarqube: ["includes", "args"], trivy: ["config", "languages"]}[$scanner]
 ')" || fail "scanner must be semgrep, opengrep, bearer, sonarqube, or trivy."
 unsupported="$(jq -r --argjson supported "${supported}" '
-  if ."exclude-cooldown-rules" == "false" then del(."exclude-cooldown-rules") else . end
-  | to_entries | map(select((.value // "") != "").key) - $supported - ["scanner", "path", "fail-on", "report-to", "scan-id"] | join(", ")
-' <<< "${INPUTS}")"
+  keys_unsorted - $supported - ["scanner", "path", "fail-on", "report-to", "scan-id"] | join(", ")
+' <<< "${set_inputs}")"
 if [[ -n "${unsupported}" ]]; then
   fail "The ${scanner} scanner does not support these inputs: ${unsupported}."
 fi
 
 case "$(input exclude-cooldown-rules)" in
-  '' | true | false) ;;
+  '' | true) ;;
   *) fail "exclude-cooldown-rules must be true or false." ;;
 esac
 
@@ -50,8 +51,13 @@ case "${report_to}" in
     ;;
   *) fail "report-to must be auto, code-scanning, or pr-review." ;;
 esac
-if [[ "${report_to}" == pr-review && -z "${PULL_REQUEST}" ]]; then
-  report_to=
+report_tool=
+if [[ "${report_to}" == pr-review ]]; then
+  if [[ -n "${PULL_REQUEST}" ]]; then
+    report_tool="aqua:reviewdog/reviewdog@${REVIEWDOG_VERSION}"
+  else
+    report_to=
+  fi
 fi
 
 scan_id="$(input scan-id)"
@@ -64,20 +70,16 @@ case "${scanner}" in
   opengrep) scanner_tool="aqua:opengrep/opengrep@${OPENGREP_VERSION}" ;;
   bearer) scanner_tool="aqua:Bearer/bearer@${BEARER_VERSION}" ;;
 esac
-report_tool=
-if [[ "${report_to}" == pr-review ]]; then
-  report_tool="aqua:reviewdog/reviewdog@${REVIEWDOG_VERSION}"
-fi
 directory="$(mktemp -d "${RUNNER_TEMP}/sast.XXXXXX")"
 
 # The category tells apart several scans by the same scanner in one commit. Arguments can hold private values, so only their hash is shown.
 args="$(input args)"
 category="$(jq -r --arg workflow "${WORKFLOW}" --arg args "${args:+$(sha256sum <<< "${args}" | cut -c1-12)}" '
-  "\($workflow) / \(.path) / \([.config, .includes, ."file-names", .languages, $args,
-    (."exclude-rules" | select((. // "") != "") | "exclude-rules: \(.)"),
-    (select(."exclude-cooldown-rules" == "true") | "exclude-cooldown-rules")] | map(select((. // "") != "")) | join(" "))"
+  "\($workflow) / \(.path // "") / \([.config, .includes, ."file-names", .languages, ($args | select(. != "")),
+    (."exclude-rules" // empty | "exclude-rules: \(.)"),
+    (select(has("exclude-cooldown-rules")) | "exclude-cooldown-rules")] | map(values) | join(" "))"
   | gsub("\\s+"; " ")
-' <<< "${INPUTS}")"
+' <<< "${set_inputs}")"
 category="${scan_id:-${category}}"
 
 {

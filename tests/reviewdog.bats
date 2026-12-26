@@ -58,7 +58,7 @@ report() {
     ruleId: "r", level: "error", message: {text: "ERROR: m"}, partialFingerprints: {primaryLocationLineHash: "0:1"},
     locations: [{physicalLocation: {artifactLocation: {uri: "a.py"}, region: {startLine: 1}}}]}]}]}' > "${REPORT}"
   env GITHUB_ACTIONS=true "GITHUB_EVENT_PATH=${BATS_TEST_TMPDIR}/event.json" "GITHUB_API=http://127.0.0.1:$(cat "${BATS_TEST_TMPDIR}/port")/" \
-    REVIEWDOG_GITHUB_API_TOKEN=unused "TOOL=${TOOL}" "NAME=$1" "REPORT=${REPORT}" bash --noprofile --norc -eo pipefail "${BATS_TEST_TMPDIR}/step.sh"
+    REVIEWDOG_GITHUB_API_TOKEN=unused "TOOL=${TOOL}" "NAME=$1" "REPORT=${REPORT}" bash -euo pipefail "${BATS_TEST_TMPDIR}/step.sh"
 }
 
 comment_ids() {

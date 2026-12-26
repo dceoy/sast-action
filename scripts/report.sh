@@ -25,21 +25,26 @@ jq -e --arg base "${base}" '
 
 # Code scanning recognizes a finding by its fingerprint. The default one also covers the code after the flagged line,
 # so a change nearby would report a finding again that someone already resolved.
-fingerprints="$(jq -r '.runs[0].results[] | .ruleId as $rule | .locations[0].physicalLocation
+jq -r '.runs[0].results[] | .ruleId as $rule | .locations[0].physicalLocation
     | "\(.region.startLine // 1)\t\($rule)\t\(.artifactLocation.uri // "")"' "${REPORT}" \
   | while IFS=$'\t' read -r line rule path; do
     printf -v file '%b' "${path//%/\\x}"
     hash="$({ sed -n "${line}p" -- "${file}" 2> /dev/null || true; } | tr -d '[:space:]' | sha256sum | cut -c1-16)"
     printf '%s\t%s\t%s\n' "${hash}" "${rule}" "${path}"
-  done | awk -F'\t' '{print $1 ":" ++seen[$0]}')"
-jq --rawfile fingerprints <(printf '%s' "${fingerprints}") '($fingerprints | split("\n")) as $f
+  done | awk -F'\t' '{print $1 ":" ++seen[$0]}' \
+  | jq --rawfile fingerprints /dev/stdin '($fingerprints | split("\n")) as $f
   | .runs[0].results |= (to_entries | map(.value + {partialFingerprints: {primaryLocationLineHash: $f[.key]}}))
 ' "${REPORT}" > "${REPORT}.tmp"
 mv "${REPORT}.tmp" "${REPORT}"
 
-jq -r '.runs[0] | "\(.tool.driver.name): \(.results | length) findings"' "${REPORT}"
-jq -r '.runs[0] | "### \(.tool.driver.name): \(.results | length) findings\(if (.results | length) > 1000 then " (first 1000)" else "" end)",
-  if .results == [] then empty else "```text", (.results | sort_by({error: 0, warning: 1}[.level] // 2)[:1000][]
+scanner="$(jq -r '.runs[0].tool.driver.name' "${REPORT}")"
+findings="$(jq '.runs[0].results | length' "${REPORT}")"
+blocking="$(jq --argjson levels "${BLOCKING_LEVELS}" '[.runs[0].results[] | select(IN(.level; $levels[]))] | length' "${REPORT}")"
+title="${scanner}: ${findings} findings"
+
+echo "${title}"
+jq -r --arg title "${title}" '.runs[0].results | "### \($title)\(if length > 1000 then " (first 1000)" else "" end)",
+  if . == [] then empty else "```text", (sort_by({error: 0, warning: 1}[.level] // 2)[:1000][]
     | "\(.locations[0].physicalLocation | "\(.artifactLocation.uri):\(.region.startLine // 1)") \(.ruleId) \(.message.text[:500])"
     | gsub("[[:cntrl:]`]"; " ")), "```" end' "${REPORT}" >> "${GITHUB_STEP_SUMMARY}"
 
@@ -48,12 +53,12 @@ jq -r '.runs[0] | "### \(.tool.driver.name): \(.results | length) findings\(if (
 skipped="$(jq -r '[.runs[0].invocations[]?.toolExecutionNotifications[]? | select(.level // "warning" | IN("warning", "error"))
   | "\(.descriptor.id): \(.message.text | split("\n")[0])" | gsub("[[:cntrl:]`]"; " ") | .[:300]] | unique[]' "${REPORT}")"
 if [[ -n "${skipped}" ]]; then
-  echo "::warning::$(jq -r '.runs[0].tool.driver.name' "${REPORT}") could not scan all code. The job summary lists the reasons."
+  echo "::warning::${scanner} could not scan all code. The job summary lists the reasons."
   printf '%s\n' '```text' "Not fully scanned:" "$(head -n 100 <<< "${skipped}")" '```' >> "${GITHUB_STEP_SUMMARY}"
 fi
 
 {
-  jq -r --argjson levels "${BLOCKING_LEVELS}" '.runs[0].results
-    | "findings=\(length)", "blocking=\(map(select(IN(.level; $levels[]))) | length)"' "${REPORT}"
+  echo "findings=${findings}"
+  echo "blocking=${blocking}"
   echo "sarif-file=${REPORT}"
 } >> "${GITHUB_OUTPUT}"
