@@ -1,0 +1,72 @@
+---
+name: CI/CD
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+permissions: {}
+jobs:
+  bats-test:
+    permissions:
+      contents: read
+    if: >
+      github.event_name == 'push'
+      || github.event_name == 'pull_request'
+      || github.event_name == 'workflow_dispatch'
+    uses: dceoy/gha-for-devops/.github/workflows/bats-test.yml@afc9769345f659a18bceedb77e7aafbc1fb1c914  # v2.5.2
+  github-actions-lint-and-scan:
+    if: >
+      github.event_name == 'push'
+      || github.event_name == 'pull_request'
+      || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    uses: dceoy/gha-for-devops/.github/workflows/github-actions-lint-and-scan.yml@afc9769345f659a18bceedb77e7aafbc1fb1c914  # v2.5.2
+    with:
+      search-path: .github/workflows
+      yamllint-search-path: .
+      zizmor-search-path: .
+  markdown-lint:
+    permissions:
+      contents: read
+    if: >
+      github.event_name == 'push'
+      || github.event_name == 'pull_request'
+      || github.event_name == 'workflow_dispatch'
+    uses: dceoy/gha-for-devops/.github/workflows/markdown-lint.yml@afc9769345f659a18bceedb77e7aafbc1fb1c914  # v2.5.2
+    with:
+      search-path: .
+  shell-lint:
+    if: >
+      github.event_name == 'push'
+      || github.event_name == 'pull_request'
+      || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: read
+      security-events: write
+    uses: dceoy/gha-for-devops/.github/workflows/shell-lint.yml@afc9769345f659a18bceedb77e7aafbc1fb1c914  # v2.5.2
+    with:
+      search-path: .
+  dependabot-auto-merge:
+    if: >
+      github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
+    needs:
+      - bats-test
+      - github-actions-lint-and-scan
+      - markdown-lint
+      - shell-lint
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
+      checks: read
+      statuses: read
+    uses: dceoy/gha-for-devops/.github/workflows/dependabot-auto-merge.yml@afc9769345f659a18bceedb77e7aafbc1fb1c914  # v2.5.2
+    with:
+      unconditional: true

@@ -1,0 +1,33 @@
+---
+name: CodeQL
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/**'
+      - '.github/actions/**'
+      - '**/action.yml'
+      - '**/action.yaml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/**'
+      - '.github/actions/**'
+      - '**/action.yml'
+      - '**/action.yaml'
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  github-codeql-analysis:
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    uses: dceoy/gha-for-devops/.github/workflows/github-codeql-analysis.yml@afc9769345f659a18bceedb77e7aafbc1fb1c914  # v2.5.2
+    with:
+      language: >
+        ["actions"]

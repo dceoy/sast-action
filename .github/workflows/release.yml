@@ -1,0 +1,48 @@
+---
+name: GitHub Release
+on:
+  release:
+    types:
+      - released
+  workflow_dispatch:  # checkov:skip=CKV_GHA_7:Only predefined release tasks are selectable
+    inputs:
+      task:
+        description: Release task
+        type: choice
+        required: true
+        default: patch-release
+        options:
+          - major-release
+          - minor-release
+          - patch-release
+          - post-release
+permissions: {}
+defaults:
+  run:
+    shell: bash -euo pipefail {0}
+    working-directory: .
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: >-
+      github.repository == 'dceoy/sast-action'
+      && github.event_name != 'release'
+      && inputs.task != 'post-release'
+    permissions:
+      contents: write
+    uses: dceoy/gha-for-devops/.github/workflows/github-release.yml@afc9769345f659a18bceedb77e7aafbc1fb1c914  # v2.5.2
+    with:
+      version-bump: ${{ inputs.task }}
+  tag:
+    needs: release
+    if: >-
+      always() &&
+      (github.event_name == 'release' || inputs.task == 'post-release' ||
+       (needs.release.result == 'success' && needs.release.outputs.release-tag != ''))
+    permissions:
+      contents: write
+    uses: dceoy/gha-for-devops/.github/workflows/github-major-version-tag.yml@afc9769345f659a18bceedb77e7aafbc1fb1c914  # v2.5.2
+    with:
+      tag-name: ${{ needs.release.outputs.release-tag || github.event.release.tag_name }}

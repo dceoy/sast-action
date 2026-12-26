@@ -1,0 +1,28 @@
+---
+name: Pi review
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - ready_for_review
+    paths-ignore:
+      - .github/workflows/pi-review.yml
+permissions: {}
+jobs:
+  pi-review:
+    if: >
+      github.event_name == 'pull_request'
+      && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && (! github.event.pull_request.draft)
+      && github.event.pull_request.user.type != 'Bot'
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
+      actions: read
+    uses: dceoy/pi-action/.github/workflows/pi-review.yml@f946fc9216ab34b69f9fadeb6dd54c815cb6577f  # v0.2.0
+    secrets:
+      SAKURA_AI_ENGINE_API_KEY: ${{ secrets.SAKURA_AI_ENGINE_API_KEY }}
