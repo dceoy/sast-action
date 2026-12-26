@@ -51,10 +51,6 @@ This example is for a public repository. In a private repository, replace
 `security-events: write` with `pull-requests: write` to get the findings as pull
 request review comments; see [Reports](#reports).
 
-One step runs one scanner. The reusable workflow
-[`sast-scan.yml`](https://github.com/dceoy/gha-for-devops/blob/main/.github/workflows/sast-scan.yml)
-in `dceoy/gha-for-devops` runs all of them.
-
 ## Scanners
 
 | `scanner`   | Finds                                            | Inputs of its own                                                             |
@@ -65,12 +61,11 @@ in `dceoy/gha-for-devops` runs all of them.
 | `sonarqube` | Vulnerabilities, on a temporary SonarQube server | `includes`, `args`                                                            |
 | `trivy`     | Infrastructure as code misconfigurations         | `config`, `languages`                                                         |
 
-The action rejects an input that the chosen scanner does not support.
+One step runs one scanner. The action rejects an input that the scanner does not support.
 
 `sonarqube` needs a runner with Docker and the full Git history
-(`fetch-depth: 0`). It starts SonarQube Community Build on the runner and removes
-it after the scan. SonarQube Cloud, SonarQube Server, and quality gates are not
-supported.
+(`fetch-depth: 0`). It does not support SonarQube Cloud, SonarQube Server, or
+quality gates.
 
 ## Inputs
 
@@ -102,39 +97,18 @@ The job summary always lists the findings. `report-to` selects where else they g
   comments elsewhere.
 
 A rejected report does not fail the job; findings at or above `fail-on` do.
-The report omits code snippets. It also hides the messages and fixes of rules whose
-ID contains a word such as `secret`, `credential`, `hardcoded`, or `api-key`. The
-messages of all other rules are reported unchanged, so a custom rule that quotes
-a matched secret needs such a word in its ID.
+The report omits code snippets. It hides messages and fixes only for rules whose ID
+contains a word such as `secret`, `credential`, `hardcoded`, or `api-key`, so a
+custom rule that quotes a matched secret needs such a word in its ID.
 
 Without `scan-id`, the scan's name comes from the workflow name and the inputs.
 Set `scan-id` to keep tracking the same findings after you change either one.
 
-## Runtime and tests
+## Runtime
 
 The scanners and reviewdog are pinned, except Semgrep: `uvx` installs its newest
 release that is at least one day old. The runner needs Bash, Git, `jq`, and
 network access.
-
-Run the tests with `bats tests/` ([Bats](https://github.com/bats-core/bats-core)).
-They need [`yq`](https://github.com/mikefarah/yq), `jq`, and Node.js; the
-reviewdog tests are skipped without [`mise`](https://mise.jdx.dev).
-
-## Repository setup
-
-The automated pull request reviews need these Actions secrets:
-
-| Secret                    | Workflow                                         |
-| ------------------------- | ------------------------------------------------ |
-| `CLAUDE_CODE_OAUTH_TOKEN` | [`claude.yml`](.github/workflows/claude.yml)     |
-| `OPENCODE_API_KEY`        | [`opencode.yml`](.github/workflows/opencode.yml) |
-
-Reviews run once when a pull request is opened as ready or marked ready for
-review. Draft and bot-authored pull requests are skipped.
-
-After adding a workflow or changing a step-level action, run `gh actions-lock`
-and commit the updated [`actions.lock`](.github/workflows/actions.lock); CI
-rejects a stale lockfile.
 
 ## License
 
