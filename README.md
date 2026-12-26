@@ -41,7 +41,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Scan with ${{ matrix.scanner }}
-        uses: dceoy/sast-action@9df0d7530979711e08949770faf61cff7c2477e2  # v0.0.1
+        uses: dceoy/sast-action@4d1b7abc38336ef39fe7a8d02279011d3738ecd0  # v0.2.0
         with:
           scanner: ${{ matrix.scanner }}
 ```
@@ -71,7 +71,7 @@ jobs:
       contents: read
       security-events: write
       pull-requests: write
-    uses: dceoy/sast-action/.github/workflows/sast-scan.yml@v0
+    uses: dceoy/sast-action/.github/workflows/sast-scan.yml@4d1b7abc38336ef39fe7a8d02279011d3738ecd0  # v0.2.0
 ```
 
 The caller must grant all three permissions, whichever way the findings are
