@@ -11,13 +11,56 @@ on:
 permissions: {}
 jobs:
   bats-test:
-    permissions:
-      contents: read
     if: >
       github.event_name == 'push'
       || github.event_name == 'pull_request'
       || github.event_name == 'workflow_dispatch'
-    uses: dceoy/gha-for-devops/.github/workflows/bats-test.yml@afc9769345f659a18bceedb77e7aafbc1fb1c914  # v2.5.2
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up mise
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01  # v5.6.2
+        with:
+          install: false
+      - name: Setup Bats and Bats libraries
+        uses: bats-core/bats-action@3566550e0f594451ac0f58fcbfdeca93aa29a45e  # 4.1.0
+        with:
+          github-token: ${{ github.token }}
+      - name: Run Bats tests
+        run: bats --print-output-on-failure tests
+  sast:
+    if: >
+      github.event_name == 'push'
+      || github.event_name == 'pull_request'
+      || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        scanner:
+          - semgrep
+          - opengrep
+          - bearer
+          - sonarqube
+          - trivy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan with ${{ matrix.scanner }}
+        uses: $/.
+        with:
+          scanner: ${{ matrix.scanner }}
   github-actions-lint-and-scan:
     if: >
       github.event_name == 'push'
@@ -58,6 +101,7 @@ jobs:
       github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
     needs:
       - bats-test
+      - sast
       - github-actions-lint-and-scan
       - markdown-lint
       - shell-lint
