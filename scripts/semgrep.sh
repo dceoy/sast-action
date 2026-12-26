@@ -57,7 +57,9 @@ if [[ -n "${FILE_NAMES}" ]]; then
   fi
 fi
 
-"${command[@]}" --sarif-output "${SARIF_FILE}.raw" "${args[@]}" -- "${targets[@]}"
+# Besides the SARIF file, the scanner prints the findings with the matched code to stdout, where a secret would reach the job log.
+# Its diagnostics go to stderr.
+"${command[@]}" --sarif-output "${SARIF_FILE}.raw" "${args[@]}" -- "${targets[@]}" > /dev/null
 
 # Two curl rules parse every run: snippet as Bash, so non-Bash steps (for example shell: python {0}) and some valid Bash
 # produce a parse notification on every run, although the rules still run. Drop only those notifications.

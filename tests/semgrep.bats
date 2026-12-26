@@ -15,6 +15,8 @@ run_scan() {
 #!/usr/bin/env bash
 printf '%s\n' "$@" > "${CALL_LOG}"
 printf '%s' "${SCAN_RESULT}" > "${SARIF_FILE}.raw"
+printf '%s' "${SCANNER_STDOUT:-}"
+printf '%s' "${SCANNER_STDERR:-}" >&2
 exit "${SCANNER_EXIT_CODE:-0}"
 SH
   cat > "${BATS_TEST_TMPDIR}/bin/mise" << 'SH'
@@ -37,6 +39,16 @@ SH
   [ "${status}" -eq 0 ]
   [ "$(paste -sd ' ' "${CALL_LOG}")" = "scan --sarif-output ${SARIF_FILE}.raw --config p/default -- ." ]
   jq -e '.runs[0].results == []' "${SARIF_FILE}"
+}
+
+@test "The scanner's findings stay out of the job log, but its diagnostics do not" {
+  export SCANNER_STDOUT='message and line with hunter2' SCANNER_STDERR='scan failed'
+  local scanner
+  for scanner in semgrep opengrep; do
+    run_scan "${scanner}"
+    [ "${status}" -eq 0 ]
+    [ "${output}" = 'scan failed' ]
+  done
 }
 
 @test "Rule sources, includes, and rule exclusions become separate arguments" {
