@@ -1,5 +1,5 @@
 ---
-name: SAST scan
+name: Multi-Scanner SAST Action
 description: Scan code with one SAST scanner, report the findings on GitHub, and fail on the chosen severity
 inputs:
   scanner:
