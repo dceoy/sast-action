@@ -19,6 +19,11 @@ step() {
   [ "${count}" -gt 0 ]
 }
 
+@test "Every run step uses the strict shell" {
+  # A composite action has no "defaults.run.shell", so each step repeats it.
+  yq -o=json "${ACTION}" | jq -e '[.runs.steps[] | select(has("run")) | .shell] | length > 0 and all(. == "bash -euo pipefail {0}")'
+}
+
 @test "Every input says whether it is required, and every optional one has a default" {
   yq -o=json "${ACTION}" | jq -e '.inputs | to_entries | all(.value | (.description | type) == "string" and
     if .required then has("default") | not else .required == false and (.default | type) == "string" end)'

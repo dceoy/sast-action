@@ -70,7 +70,7 @@ runs:
   steps:
     - name: Check inputs
       id: prepare
-      shell: bash
+      shell: bash -euo pipefail {0}
       env:
         INPUTS: ${{ toJSON(inputs) }}
         WORKFLOW: ${{ github.workflow }}
@@ -107,7 +107,7 @@ runs:
         cache_key_prefix: sast
     - name: Run Semgrep or Opengrep
       if: inputs.scanner == 'semgrep' || inputs.scanner == 'opengrep'
-      shell: bash
+      shell: bash -euo pipefail {0}
       working-directory: ${{ inputs.path }}
       env:
         SCANNER: ${{ inputs.scanner }}
@@ -122,7 +122,7 @@ runs:
       run: '"${GITHUB_ACTION_PATH}/scripts/semgrep.sh"'
     - name: Run Bearer
       if: inputs.scanner == 'bearer'
-      shell: bash
+      shell: bash -euo pipefail {0}
       working-directory: ${{ inputs.path }}
       env:
         # renovate: datasource=github-releases depName=Bearer/bearer-rules
@@ -153,7 +153,7 @@ runs:
     - name: Start a temporary SonarQube server
       if: inputs.scanner == 'sonarqube'
       id: sonarqube
-      shell: bash
+      shell: bash -euo pipefail {0}
       env:
         SONARQUBE_IMAGE: sonarqube:26.12.0.136340-community@sha256:823d10b1fb7b1524c9abd339f13caefbe52a5d1e26f5b3d436099b0aa7e941dc
         INCLUDES: ${{ inputs.includes }}
@@ -171,7 +171,7 @@ runs:
     # The built-in quality gate checks only new code, so it always passes on a server without earlier analyses.
     - name: Collect SonarQube findings
       if: inputs.scanner == 'sonarqube'
-      shell: bash
+      shell: bash -euo pipefail {0}
       env:
         SONAR_TOKEN: ${{ steps.sonarqube.outputs.token }}
         SONAR_HOST_URL: ${{ steps.sonarqube.outputs.url }}
@@ -180,13 +180,13 @@ runs:
       run: '"${GITHUB_ACTION_PATH}/scripts/sonarqube-collect.sh"'
     - name: Remove the temporary SonarQube server
       if: always() && steps.sonarqube.outputs.container != ''
-      shell: bash
+      shell: bash -euo pipefail {0}
       env:
         CONTAINER: ${{ steps.sonarqube.outputs.container }}
       run: docker rm --force --volumes "${CONTAINER}"
     - name: Prepare the report
       id: report
-      shell: bash
+      shell: bash -euo pipefail {0}
       env:
         SARIF_FILE: ${{ steps.prepare.outputs.directory }}/scan.sarif
         REPORT: ${{ steps.prepare.outputs.directory }}/report.sarif
@@ -219,7 +219,7 @@ runs:
         cache_key_prefix: sast
     - name: Report as pull request review comments
       if: steps.prepare.outputs.report-to == 'pr-review'
-      shell: bash
+      shell: bash -euo pipefail {0}
       continue-on-error: true
       env:
         REVIEWDOG_GITHUB_API_TOKEN: ${{ github.token }}
@@ -234,7 +234,7 @@ runs:
           | mise --no-config x "${TOOL}" -- reviewdog -f=sarif -name="${NAME}" -reporter=github-pr-review -filter-mode=added
     - name: Enforce the severity threshold
       if: steps.report.outputs.blocking != '0'
-      shell: bash
+      shell: bash -euo pipefail {0}
       env:
         BLOCKING: ${{ steps.report.outputs.blocking }}
         FAIL_ON: ${{ inputs.fail-on }}
