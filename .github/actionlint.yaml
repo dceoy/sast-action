@@ -4,3 +4,7 @@ paths:
     ignore:
       # actionlint 1.7.12 does not yet recognize GitHub's lockfile-local action syntax.
       - 'specifying action "\$/\." in invalid format because ref is missing'
+      - 'reusable workflow call "\$/.+" at "uses" is not following the format'
+  .github/workflows/sast-scan.yml:
+    ignore:
+      - 'specifying action "\$/\." in invalid format because ref is missing'

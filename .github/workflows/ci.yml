@@ -33,7 +33,7 @@ jobs:
           github-token: ${{ github.token }}
       - name: Run Bats tests
         run: bats --print-output-on-failure tests
-  sast:
+  sast-scan:
     if: >
       github.event_name == 'push'
       || github.event_name == 'pull_request'
@@ -41,27 +41,28 @@ jobs:
     permissions:
       contents: read
       security-events: write
-    strategy:
-      fail-fast: false
-      matrix:
-        scanner:
-          - semgrep
-          - opengrep
-          - bearer
-          - sonarqube
-          - trivy
+      pull-requests: write
+    uses: $/.github/workflows/sast-scan.yml
+  action-outputs:
+    if: >
+      github.event_name == 'push'
+      || github.event_name == 'pull_request'
+      || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: read
+      security-events: write
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
-      - name: Scan with ${{ matrix.scanner }}
+      - name: Scan with Opengrep
         id: sast
         uses: $/.  # nosemgrep
         with:
-          scanner: ${{ matrix.scanner }}
+          scanner: opengrep
+          scan-id: action-outputs
       - name: Check the outputs
         if: always()
         env:
@@ -113,7 +114,8 @@ jobs:
       github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
     needs:
       - bats-test
-      - sast
+      - sast-scan
+      - action-outputs
       - github-actions-lint-and-scan
       - markdown-lint
       - shell-lint
