@@ -26,7 +26,7 @@ inputs:
     description: Minimum severity that fails the scan (error, warning, info, or none); lower severities are only reported
     default: error
   report-to:
-    description: Where to report findings besides the job summary (code-scanning, pr-review, or auto); code-scanning needs security-events write permission, pr-review needs pull-requests write permission, and auto uses code-scanning in public repositories and pr-review elsewhere
+    description: Where to report findings besides the job summary (code-scanning, pr-review, or auto); code-scanning needs security-events write permission (and actions read permission in private repositories), pr-review needs pull-requests write permission, and auto uses code-scanning in public repositories and pr-review elsewhere
     default: auto
   scan-id:
     description: Stable name for the scan, unique among the repository's scans by the same scanner (letters, digits, dots, underscores, and hyphens; at most 100); empty derives one from the workflow name and the inputs, so changing those starts a new scan and leaves the old one's findings behind

@@ -94,7 +94,8 @@ supported.
 The job summary always lists the findings. `report-to` selects where else they go:
 
 - `code-scanning` uploads them to GitHub code scanning and needs
-  `security-events: write`.
+  `security-events: write`. In a private repository, it also needs
+  `actions: read`.
 - `pr-review` posts them as pull request review comments and needs
   `pull-requests: write`. Outside pull requests, only the summary is written.
 - `auto` uses code scanning in public repositories and pull request review
