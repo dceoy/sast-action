@@ -71,7 +71,7 @@ write_sarif() {
   for expected in '["error"]:1' '["error","warning"]:3' '["error","warning","note"]:4' '[]:0'; do
     run_report "BLOCKING_LEVELS=${expected%:*}"
     [ "${status}" -eq 0 ]
-    grep -Fxq "blocking=${expected##*:}" "${GITHUB_OUTPUT}"
+    [ "$(cat "${GITHUB_OUTPUT}")" = "$(printf '%s\n' findings=4 "blocking=${expected##*:}" "sarif-file=${REPORT}")" ]
   done
 }
 
@@ -107,6 +107,7 @@ write_sarif() {
     printf '%s' "${malformed}" > "${SARIF}"
     run_report
     [ "${status}" -ne 0 ]
+    [ ! -s "${GITHUB_OUTPUT}" ]
   done
   rm "${SARIF}"
   run_report

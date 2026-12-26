@@ -52,4 +52,8 @@ if [[ -n "${skipped}" ]]; then
   printf '%s\n' '```text' "Not fully scanned:" "$(head -n 100 <<< "${skipped}")" '```' >> "${GITHUB_STEP_SUMMARY}"
 fi
 
-echo "blocking=$(jq --argjson levels "${BLOCKING_LEVELS}" '[.runs[0].results[] | select(IN(.level; $levels[]))] | length' "${REPORT}")" >> "${GITHUB_OUTPUT}"
+{
+  jq -r --argjson levels "${BLOCKING_LEVELS}" '.runs[0].results
+    | "findings=\(length)", "blocking=\(map(select(IN(.level; $levels[]))) | length)"' "${REPORT}"
+  echo "sarif-file=${REPORT}"
+} >> "${GITHUB_OUTPUT}"

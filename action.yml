@@ -3,33 +3,65 @@ name: Multi-Scanner SAST Action
 description: Scan code with one SAST scanner, report the findings on GitHub, and fail on the chosen severity
 inputs:
   scanner:
-    description: Scanner to run (semgrep, opengrep, bearer, sonarqube, or trivy); sonarqube needs Docker and the full Git history, and trivy looks for misconfigurations
     required: true
+    description: Scanner to run (semgrep, opengrep, bearer, sonarqube, or trivy); sonarqube needs Docker and the full Git history, and trivy looks for misconfigurations
   path:
+    required: false
     description: Directory to scan
     default: .
   config:
+    required: false
     description: Newline-separated rule sources (Semgrep, Opengrep; default p/default), or the path to a configuration file (Trivy)
+    default: ''
   includes:
+    required: false
     description: Newline-separated file name patterns to scan (Semgrep, Opengrep, SonarQube); empty scans every supported file
+    default: ''
   file-names:
+    required: false
     description: Newline-separated git pathspecs; when set, only the matching tracked files are scanned (Semgrep, Opengrep)
+    default: ''
   exclude-rules:
+    required: false
     description: Newline-separated rule IDs to skip (Semgrep, Opengrep)
+    default: ''
   exclude-cooldown-rules:
+    required: false
     description: Whether to skip the p/default rules about dependency cooldown and minimum release age (Semgrep, Opengrep)
+    default: 'false'
   languages:
+    required: false
     description: Comma-separated languages (Bearer) or file types (Trivy) to scan; empty scans every supported one
+    default: ''
   args:
+    required: false
     description: Additional SonarScanner CLI arguments, for example -Dsonar.sources=src (SonarQube)
+    default: ''
   fail-on:
+    required: false
     description: Minimum severity that fails the scan (error, warning, info, or none); lower severities are only reported
     default: error
   report-to:
+    required: false
     description: Where to report findings besides the job summary (code-scanning, pr-review, or auto); code-scanning needs security-events write permission (and actions read permission in private repositories), pr-review needs pull-requests write permission, and auto uses code-scanning in public repositories and pr-review elsewhere
     default: auto
   scan-id:
+    required: false
     description: Stable name for the scan, unique among the repository's scans by the same scanner (letters, digits, dots, underscores, and hyphens; at most 100); empty derives one from the workflow name and the inputs, so changing those starts a new scan and leaves the old one's findings behind
+    default: ''
+outputs:
+  findings:
+    description: Number of findings in the report, whatever their severity. Empty if the scan did not produce a report.
+    value: ${{ steps.report.outputs.findings }}
+  blocking-findings:
+    description: Number of findings that reached the fail-on severity. Empty if the scan did not produce a report.
+    value: ${{ steps.report.outputs.blocking }}
+  report-to:
+    description: Where the findings go besides the job summary (code-scanning or pr-review), selected by the report-to input. Empty if only the job summary lists them.
+    value: ${{ steps.prepare.outputs.report-to }}
+  sarif-file:
+    description: Absolute path to the SARIF report, without code snippets, in the runner's temporary directory. Empty if the scan did not produce a report.
+    value: ${{ steps.report.outputs.sarif-file }}
 runs:
   using: composite
   steps:

@@ -19,7 +19,8 @@ supported="$(jq -cen --arg scanner "${scanner}" '
   | {semgrep: $semgrep, opengrep: $semgrep, bearer: ["languages"], sonarqube: ["includes", "args"], trivy: ["config", "languages"]}[$scanner]
 ')" || fail "scanner must be semgrep, opengrep, bearer, sonarqube, or trivy."
 unsupported="$(jq -r --argjson supported "${supported}" '
-  to_entries | map(select((.value // "") != "").key) - $supported - ["scanner", "path", "fail-on", "report-to", "scan-id"] | join(", ")
+  if ."exclude-cooldown-rules" == "false" then del(."exclude-cooldown-rules") else . end
+  | to_entries | map(select((.value // "") != "").key) - $supported - ["scanner", "path", "fail-on", "report-to", "scan-id"] | join(", ")
 ' <<< "${INPUTS}")"
 if [[ -n "${unsupported}" ]]; then
   fail "The ${scanner} scanner does not support these inputs: ${unsupported}."

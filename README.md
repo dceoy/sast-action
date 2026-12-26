@@ -76,12 +76,24 @@ quality gates.
 | `includes`               | Empty    | Newline-separated file name patterns to scan. Empty scans every supported file.                      |
 | `file-names`             | Empty    | Newline-separated Git pathspecs. When set, only the matching tracked files are scanned.              |
 | `exclude-rules`          | Empty    | Newline-separated rule IDs to skip.                                                                  |
-| `exclude-cooldown-rules` | Empty    | `true` skips the `p/default` rules about dependency cooldown and minimum release age.                |
+| `exclude-cooldown-rules` | `false`  | `true` skips the `p/default` rules about dependency cooldown and minimum release age.                |
 | `languages`              | Empty    | Comma-separated languages (Bearer) or file types (Trivy) to scan. Empty scans every supported one.   |
 | `args`                   | Empty    | Additional SonarScanner CLI arguments, for example `-Dsonar.sources=src`.                            |
 | `fail-on`                | `error`  | Minimum severity that fails the scan: `error`, `warning`, `info`, or `none`.                         |
 | `report-to`              | `auto`   | `code-scanning`, `pr-review`, or `auto`.                                                             |
 | `scan-id`                | Derived  | Stable name for the scan, unique among the repository's scans by the same scanner.                   |
+
+## Outputs
+
+| Output              | Description                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `findings`          | Number of findings, whatever their severity.                                                                  |
+| `blocking-findings` | Number of findings at or above `fail-on`.                                                                     |
+| `report-to`         | `code-scanning` or `pr-review`, as selected by the input. Empty when only the job summary lists the findings. |
+| `sarif-file`        | Absolute path to the SARIF report in the runner's temporary directory.                                        |
+
+The outputs are also set when findings fail the step, so read them in a later step
+with `if: always()`. When the scan itself fails, all but `report-to` are empty.
 
 ## Reports
 

@@ -19,6 +19,29 @@ step() {
   [ "${count}" -gt 0 ]
 }
 
+@test "Every input says whether it is required, and every optional one has a default" {
+  yq -o=json "${ACTION}" | jq -e '.inputs | to_entries | all(.value | (.description | type) == "string" and
+    if .required then has("default") | not else .required == false and (.default | type) == "string" end)'
+}
+
+@test "Every output comes from a value that a script writes" {
+  local value count=0
+  while IFS= read -r value; do
+    [[ "${value}" =~ ^\$\{\{\ steps\.(prepare|report)\.outputs\.([a-z-]+)\ \}\}$ ]]
+    grep -Eq "(^|[ \"])${BASH_REMATCH[2]}=" "${BATS_TEST_DIRNAME}/../scripts/${BASH_REMATCH[1]}.sh"
+    count=$((count + 1))
+  done < <(yq -r '.outputs[].value' "${ACTION}")
+  [ "${count}" -gt 0 ]
+}
+
+@test "The README lists every input and output" {
+  local section
+  for section in inputs outputs; do
+    diff <(SECTION="${section}" yq -r '.[strenv(SECTION)] | keys | .[]' "${ACTION}") \
+      <(sed -n "/^## ${section^}$/,/^## /s/^| \`\([a-z-]*\)\`.*/\1/p" "${BATS_TEST_DIRNAME}/../README.md")
+  done
+}
+
 @test "Every scanner has a step, and every script is used and executable" {
   local scanner script
   for scanner in semgrep opengrep bearer trivy sonarqube; do

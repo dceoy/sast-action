@@ -58,9 +58,21 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Scan with ${{ matrix.scanner }}
+        id: sast
         uses: $/.  # nosemgrep
         with:
           scanner: ${{ matrix.scanner }}
+      - name: Check the outputs
+        if: always()
+        env:
+          FINDINGS: ${{ steps.sast.outputs.findings }}
+          BLOCKING_FINDINGS: ${{ steps.sast.outputs.blocking-findings }}
+          REPORT_TO: ${{ steps.sast.outputs.report-to }}
+          SARIF_FILE: ${{ steps.sast.outputs.sarif-file }}
+        run: |
+          [[ "${FINDINGS}" == "$(jq '.runs[0].results | length' "${SARIF_FILE}")" ]]
+          [[ "${BLOCKING_FINDINGS}" =~ ^[0-9]+$ ]]
+          [[ "${REPORT_TO}" == code-scanning ]]
   github-actions-lint-and-scan:
     if: >
       github.event_name == 'push'

@@ -10,7 +10,7 @@ setup() {
 # The first argument holds the inputs that differ from the defaults, as jq object members.
 prepare() {
   : > "${GITHUB_OUTPUT}"
-  INPUTS="$(jq -n "{path: \".\", config: \"\", includes: \"\", \"file-names\": \"\", \"exclude-rules\": \"\", \"exclude-cooldown-rules\": \"\",
+  INPUTS="$(jq -n "{path: \".\", config: \"\", includes: \"\", \"file-names\": \"\", \"exclude-rules\": \"\", \"exclude-cooldown-rules\": \"false\",
     languages: \"\", args: \"\", \"fail-on\": \"error\", \"report-to\": \"auto\"} + {$1}")"
   export INPUTS
   run "${GITHUB_ACTION_PATH}/scripts/prepare.sh"
