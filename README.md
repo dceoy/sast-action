@@ -12,11 +12,10 @@ SAST scanning in GitHub Actions.
 
 The automated pull request reviews need these Actions secrets:
 
-| Secret                     | Workflow                                           |
-| -------------------------- | -------------------------------------------------- |
-| `CLAUDE_CODE_OAUTH_TOKEN`  | [`claude.yml`](.github/workflows/claude.yml)       |
-| `OPENCODE_API_KEY`         | [`opencode.yml`](.github/workflows/opencode.yml)   |
-| `SAKURA_AI_ENGINE_API_KEY` | [`pi-review.yml`](.github/workflows/pi-review.yml) |
+| Secret                    | Workflow                                         |
+| ------------------------- | ------------------------------------------------ |
+| `CLAUDE_CODE_OAUTH_TOKEN` | [`claude.yml`](.github/workflows/claude.yml)     |
+| `OPENCODE_API_KEY`        | [`opencode.yml`](.github/workflows/opencode.yml) |
 
 Reviews run once when a pull request is opened as ready or marked ready for
 review. Draft and bot-authored pull requests are skipped.

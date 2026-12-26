@@ -7,5 +7,4 @@ workflows:
     '.github/workflows/claude.yml': []
     '.github/workflows/codeql.yml': []
     '.github/workflows/opencode.yml': []
-    '.github/workflows/pi-review.yml': []
     '.github/workflows/release.yml': []
