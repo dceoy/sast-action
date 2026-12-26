@@ -1,6 +1,9 @@
 ---
 name: Multi-Scanner SAST Action
 description: Scan code with one SAST scanner, report the findings on GitHub, and fail on the chosen severity
+branding:
+  icon: shield
+  color: black
 inputs:
   scanner:
     required: true
