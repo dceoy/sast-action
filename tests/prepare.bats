@@ -117,6 +117,17 @@ CASES
   [ "$(output_of category)" = 'CI / . / ' ]
 }
 
+@test "The category tells scans that exclude different rules apart" {
+  prepare 'scanner: "semgrep", "exclude-cooldown-rules": "false"'
+  [ "$(output_of category)" = 'CI / . / ' ]
+  prepare 'scanner: "semgrep", "exclude-cooldown-rules": "true"'
+  [ "$(output_of category)" = 'CI / . / exclude-cooldown-rules' ]
+  prepare 'scanner: "semgrep", config: "p/python", "exclude-rules": "a.b\nc.d"'
+  [ "$(output_of category)" = 'CI / . / p/python exclude-rules: a.b c.d' ]
+  prepare 'scanner: "semgrep", "exclude-cooldown-rules": "true", "scan-id": "api"'
+  [ "$(output_of category)" = api ]
+}
+
 @test "The category tells SonarQube scans with different arguments apart without showing the arguments" {
   local api
   prepare 'scanner: "sonarqube", args: "-Dsonar.sources=api"'

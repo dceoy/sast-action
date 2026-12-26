@@ -27,7 +27,8 @@ write_sarif() {
         {ruleId: "note", level: "note", message: {text: "careful"}, locations: at("./x/../src/a.py")},
         {ruleId: "rule-level", message: {text: "bad\n```\n::error::injected"}, locations: at("b.py")},
         {ruleId: "no-level", message: {text: "unknown"}, locations: at("file://\($root)/top.py")},
-        {ruleId: "hardcoded-token", level: "warning", message: {text: "found hunter2"}, locations: at("c.py")},
+        {ruleId: "hardcoded-token", level: "warning", message: {text: "found hunter2"}, locations: at("c.py"),
+          fixes: [{description: {text: "found hunter2"}, artifactChanges: [{artifactLocation: {uri: "c.py"}, replacements: [{deletedRegion: {startLine: 4}, insertedContent: {text: "hunter2"}}]}]}]},
         {ruleId: "ignored", level: "error", message: {text: "ignored"}, locations: at("d.py"), suppressions: [{kind: "inSource"}]}
       ]}]}' > "${SARIF}"
 }
@@ -42,7 +43,7 @@ write_sarif() {
     ["rule-level", "error", "ERROR: bad\n```\n::error::injected", "lib/b.py"],
     ["no-level", "warning", "WARNING: unknown", "file://\($root)/top.py"],
     ["hardcoded-token", "warning", "WARNING: Possible hard-coded secret. The value is omitted.", "lib/c.py"]]' "${REPORT}"
-  run ! grep -Fq hunter2 "${REPORT}"
+  run ! grep -Fq hunter2 "${REPORT}" "${GITHUB_STEP_SUMMARY}"
   grep -Fxq '### Scanner: 4 findings' "${GITHUB_STEP_SUMMARY}"
   grep -Fxq 'lib/b.py:4 rule-level ERROR: bad     ::error::injected' "${GITHUB_STEP_SUMMARY}"
 }

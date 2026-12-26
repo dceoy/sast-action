@@ -5,7 +5,8 @@
 set -euo pipefail
 
 base="$(realpath --relative-to="${GITHUB_WORKSPACE}" "${BASE_PATH}")"
-# Messages and snippets can quote matched code, so drop snippets and replace the messages of secret-detection rules.
+# Messages, fixes, and snippets can quote matched code, so drop snippets and hide the messages and fixes of secret-detection rules.
+# Only the rule ID tells that a rule detects secrets.
 jq -e --arg base "${base}" '
   if (.runs | length) != 1 or (.runs[0].results | type) != "array" then error("Invalid SARIF: expected one run with results") else . end
   | .runs[0] |= (
@@ -13,7 +14,7 @@ jq -e --arg base "${base}" '
     | .results |= map(
       select((.suppressions // []) == [])
       | .level = (.level // $levels[.ruleId] // "warning" | if . == "none" then "note" else . end)
-      | if .ruleId | test("secret|hard-?coded|credential|(api|private)[-_]?key"; "i") then .message = {text: "Possible hard-coded secret. The value is omitted."} else . end
+      | if .ruleId | test("secret|hard-?coded|credential|(api|private)[-_]?key"; "i") then (.message = {text: "Possible hard-coded secret. The value is omitted."} | del(.fixes)) else . end
       | .message.text = "\({error: "ERROR", warning: "WARNING", note: "INFO"}[.level]): \(.message.text)"
       | del(.. | objects | .snippet, .contextRegion)
       | .locations[]?.physicalLocation.artifactLocation |= (del(.uriBaseId)

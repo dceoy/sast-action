@@ -25,7 +25,6 @@ jobs:
     permissions:
       contents: read
       security-events: write
-      pull-requests: write
     strategy:
       fail-fast: false
       matrix:
@@ -47,6 +46,10 @@ jobs:
         with:
           scanner: ${{ matrix.scanner }}
 ```
+
+This example is for a public repository. In a private repository, replace
+`security-events: write` with `pull-requests: write` to get the findings as pull
+request review comments; see [Reports](#reports).
 
 One step runs one scanner. The reusable workflow
 [`sast-scan.yml`](https://github.com/dceoy/gha-for-devops/blob/main/.github/workflows/sast-scan.yml)
@@ -98,7 +101,10 @@ The job summary always lists the findings. `report-to` selects where else they g
   comments elsewhere.
 
 A rejected report does not fail the job; findings at or above `fail-on` do.
-The report omits code snippets and replaces the messages of secret-detection rules.
+The report omits code snippets. It also hides the messages and fixes of rules whose
+ID contains a word such as `secret`, `credential`, `hardcoded`, or `api-key`. The
+messages of all other rules are reported unchanged, so a custom rule that quotes
+a matched secret needs such a word in its ID.
 
 Without `scan-id`, the scan's name comes from the workflow name and the inputs.
 Set `scan-id` to keep tracking the same findings after you change either one.

@@ -72,7 +72,9 @@ directory="$(mktemp -d "${RUNNER_TEMP}/sast.XXXXXX")"
 # The category tells apart several scans by the same scanner in one commit. Arguments can hold private values, so only their hash is shown.
 args="$(input args)"
 category="$(jq -r --arg workflow "${WORKFLOW}" --arg args "${args:+$(sha256sum <<< "${args}" | cut -c1-12)}" '
-  "\($workflow) / \(.path) / \([.config, .includes, ."file-names", .languages, $args] | map(select((. // "") != "")) | join(" "))"
+  "\($workflow) / \(.path) / \([.config, .includes, ."file-names", .languages, $args,
+    (."exclude-rules" | select((. // "") != "") | "exclude-rules: \(.)"),
+    (select(."exclude-cooldown-rules" == "true") | "exclude-cooldown-rules")] | map(select((. // "") != "")) | join(" "))"
   | gsub("\\s+"; " ")
 ' <<< "${INPUTS}")"
 category="${scan_id:-${category}}"
