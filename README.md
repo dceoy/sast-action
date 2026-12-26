@@ -7,8 +7,7 @@ report the findings on GitHub, and fail on the chosen severity.
 
 ## Quick start
 
-Create `.github/workflows/sast.yml`. No release has been published yet, so
-replace `FULL_COMMIT_SHA` with a reviewed `dceoy/sast-action` commit SHA.
+Create `.github/workflows/sast.yml`:
 
 <!-- prettier-ignore -->
 ```yaml
@@ -42,7 +41,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Scan with ${{ matrix.scanner }}
-        uses: dceoy/sast-action@FULL_COMMIT_SHA
+        uses: dceoy/sast-action@9df0d7530979711e08949770faf61cff7c2477e2  # v0.0.1
         with:
           scanner: ${{ matrix.scanner }}
 ```
