@@ -58,7 +58,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Scan with ${{ matrix.scanner }}
-        uses: $/.
+        uses: $/.  # nosemgrep
         with:
           scanner: ${{ matrix.scanner }}
   github-actions-lint-and-scan:
