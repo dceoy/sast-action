@@ -20,17 +20,18 @@ setup() {
   done << 'JOBS'
 semgrep semgrep runs-on includes=includes file-names=sast-file-names exclude-cooldown-rules=semgrep-exclude-cooldown-rules
 opengrep opengrep runs-on config=opengrep-config includes=includes file-names=sast-file-names exclude-rules=opengrep-exclude-rules
-bearer bearer runs-on languages=bearer-languages
-sonarqube sonarqube sonarqube-runs-on includes=includes args=sonarqube-args
+bearer bearer heavy-runs-on languages=bearer-languages
+sonarqube sonarqube heavy-runs-on includes=includes args=sonarqube-args
 trivy-misconfig trivy runs-on config=trivy-misconfig-config languages=trivy-misconfig-scanners
 JOBS
   [ "$(yq -r '.jobs | length' "${WORKFLOW}")" = 5 ]
+  [ "$(yq -r '.on.workflow_call.inputs."heavy-runs-on".default' "${WORKFLOW}")" = ubuntu-latest ]
+  [ "$(yq -r '.on.workflow_call.inputs."runs-on".default' "${WORKFLOW}")" = ubuntu-slim ]
 }
 
 @test "The SonarQube job checks out the full history and takes no server, token, or quality gate" {
   [ "$(yq -o=json -I=0 '.jobs.sonarqube.steps[0].with' "${WORKFLOW}")" = '{"fetch-depth":0,"persist-credentials":false}' ]
-  [ "$(yq -o=json -I=0 '.on.workflow_call.inputs | keys | map(select(test("^sonarqube-")))' "${WORKFLOW}")" = '["sonarqube-args","sonarqube-runs-on"]' ]
-  [ "$(yq -r '.on.workflow_call.inputs."sonarqube-runs-on".default' "${WORKFLOW}")" = ubuntu-latest ]
+  [ "$(yq -o=json -I=0 '.on.workflow_call.inputs | keys | map(select(test("^sonarqube-")))' "${WORKFLOW}")" = '["sonarqube-args"]' ]
   [ "$(yq -r '.on.workflow_call | has("secrets")' "${WORKFLOW}")" = false ]
 }
 

@@ -78,28 +78,28 @@ The caller must grant all three permissions, whichever way the findings are
 reported. The workflow does not request `actions: read`, so in a private repository
 use `pr-review` (the `auto` choice there), or run the action directly for code scanning.
 
-| Input                            | Default         | Description                                                    |
-| -------------------------------- | --------------- | -------------------------------------------------------------- |
-| `package-path`                   | `.`             | Action input `path`.                                           |
-| `includes`                       | Empty           | Action input `includes` (Semgrep, Opengrep, SonarQube).        |
-| `sast-file-names`                | Empty           | Action input `file-names` (Semgrep, Opengrep).                 |
-| `use-semgrep`                    | `true`          | Whether to run Semgrep.                                        |
-| `semgrep-exclude-cooldown-rules` | `false`         | Action input `exclude-cooldown-rules` (Semgrep).               |
-| `use-opengrep`                   | `true`          | Whether to run Opengrep.                                       |
-| `opengrep-config`                | Empty           | Action input `config` (Opengrep).                              |
-| `opengrep-exclude-rules`         | Empty           | Action input `exclude-rules` (Opengrep).                       |
-| `use-bearer`                     | `true`          | Whether to run Bearer.                                         |
-| `bearer-languages`               | Empty           | Action input `languages` (Bearer).                             |
-| `use-sonarqube`                  | `true`          | Whether to run SonarQube.                                      |
-| `sonarqube-args`                 | Empty           | Action input `args` (SonarQube).                               |
-| `sonarqube-runs-on`              | `ubuntu-latest` | Runner label for SonarQube; it needs Docker, gpg, and dirmngr. |
-| `use-trivy-misconfig`            | `true`          | Whether to run Trivy.                                          |
-| `trivy-misconfig-scanners`       | Empty           | Action input `languages` (Trivy).                              |
-| `trivy-misconfig-config`         | Empty           | Action input `config` (Trivy).                                 |
-| `sast-fail-on`                   | `error`         | Action input `fail-on`.                                        |
-| `sast-report-to`                 | `auto`          | Action input `report-to`.                                      |
-| `sast-scan-id`                   | Derived         | Action input `scan-id`.                                        |
-| `runs-on`                        | `ubuntu-slim`   | Runner label for the other scanners.                           |
+| Input                            | Default         | Description                                                                  |
+| -------------------------------- | --------------- | ---------------------------------------------------------------------------- |
+| `package-path`                   | `.`             | Action input `path`.                                                         |
+| `includes`                       | Empty           | Action input `includes` (Semgrep, Opengrep, SonarQube).                      |
+| `sast-file-names`                | Empty           | Action input `file-names` (Semgrep, Opengrep).                               |
+| `use-semgrep`                    | `true`          | Whether to run Semgrep.                                                      |
+| `semgrep-exclude-cooldown-rules` | `false`         | Action input `exclude-cooldown-rules` (Semgrep).                             |
+| `use-opengrep`                   | `true`          | Whether to run Opengrep.                                                     |
+| `opengrep-config`                | Empty           | Action input `config` (Opengrep).                                            |
+| `opengrep-exclude-rules`         | Empty           | Action input `exclude-rules` (Opengrep).                                     |
+| `use-bearer`                     | `true`          | Whether to run Bearer.                                                       |
+| `bearer-languages`               | Empty           | Action input `languages` (Bearer).                                           |
+| `use-sonarqube`                  | `true`          | Whether to run SonarQube.                                                    |
+| `sonarqube-args`                 | Empty           | Action input `args` (SonarQube).                                             |
+| `use-trivy-misconfig`            | `true`          | Whether to run Trivy.                                                        |
+| `trivy-misconfig-scanners`       | Empty           | Action input `languages` (Trivy).                                            |
+| `trivy-misconfig-config`         | Empty           | Action input `config` (Trivy).                                               |
+| `sast-fail-on`                   | `error`         | Action input `fail-on`.                                                      |
+| `sast-report-to`                 | `auto`          | Action input `report-to`.                                                    |
+| `sast-scan-id`                   | Derived         | Action input `scan-id`.                                                      |
+| `heavy-runs-on`                  | `ubuntu-latest` | Runner label for Bearer and SonarQube, which needs Docker, gpg, and dirmngr. |
+| `runs-on`                        | `ubuntu-slim`   | Runner label for Semgrep, Opengrep, and Trivy.                               |
 
 ## Scanners
 
